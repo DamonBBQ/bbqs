@@ -1,0 +1,13 @@
+{
+  "scenario": "occlusion",
+  "frames": 62,
+  "detection": {
+    "true_positives": 92,
+    "false_positives": 0,
+    "misses": 0
+  },
+  "id_switches": {
+    "last_observation": 2,
+    "motion_prediction": 0
+  }
+}
