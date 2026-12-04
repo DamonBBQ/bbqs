@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Command-line entry point for the PC demo.
+"""Command-line entry point for BBQS Vision.
 
-Default behaviour mirrors the reference project's "install confirmation"
-dialog, but the yes-path only opens the official game page.  Nothing is
-installed, elevated or executed.
+Captures OBS virtual camera / window / screen / video input, runs a YOLO
+detector, and shows the annotated result in a preview window or records it to
+an MP4 file.
 """
 
 from __future__ import annotations
@@ -18,17 +18,16 @@ from core.config import (
     load_config,
     override_config,
 )
-from core.links import LinkError, open_official_page
+from core.links import LinkError, open_url
 from core.logger import setup_logging
-from core.notifier import ask_confirm, show_notice
-from data.messages import NOTICE_TEXT, NOTICE_TITLE, OK_MESSAGE, WARN_MESSAGE
+from data.messages import ABOUT_TEXT
 
-VERSION = "6.0.0"
+VERSION = "1.0.0"
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="DeltaForce OBS Locker (PC) - 安全的 OBS + YOLO 视觉演示"
+        description="BBQS Vision - OBS/窗口/屏幕/视频 → YOLO 标注预览与录制"
     )
     parser.add_argument("--config", type=Path, help="path to config.yaml")
     parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
@@ -60,7 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-frames", type=int, help="stop after N frames")
     parser.add_argument("--no-window", action="store_true", help="no OpenCV preview window")
     parser.add_argument(
-        "--open-site", action="store_true", help="open the official game page and exit"
+        "--open-project", action="store_true", help="open the project page and exit"
     )
     return parser
 
@@ -95,6 +94,20 @@ def _prepare(args: argparse.Namespace):
     return config
 
 
+def _print_home(config) -> None:
+    print(f"{config.name} {config.version}")
+    print()
+    print(ABOUT_TEXT)
+    print()
+    print("常用命令：")
+    print("  python main.py --info                         环境自检")
+    print("  python main.py --preview --source obs          OBS 虚拟摄像头预览")
+    print("  python main.py --preview --source screen       屏幕预览")
+    print("  python main.py --preview --source file --file demo.mp4 --record out.mp4")
+    print("  python gui.py                                 图形界面")
+    print("  python main.py --open-project                 打开项目主页")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -112,14 +125,16 @@ def main(argv: list[str] | None = None) -> int:
         print(collect_report(config, probe_capture=args.probe_capture))
         return 0
 
-    if args.open_site:
-        print(NOTICE_TEXT)
+    if args.open_project:
         try:
-            open_official_page(config.official_url)
+            opened = open_url(config.project_url)
         except LinkError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
-        print(OK_MESSAGE)
+        if opened:
+            print(f"已打开项目主页: {config.project_url}")
+        else:
+            print(f"无法自动打开浏览器，请访问: {config.project_url}")
         return 0
 
     if args.preview:
@@ -140,18 +155,7 @@ def main(argv: list[str] | None = None) -> int:
         print(stats.summary())
         return 0
 
-    print(NOTICE_TEXT)
-    if ask_confirm(NOTICE_TITLE, NOTICE_TEXT):
-        try:
-            open_official_page(config.official_url)
-        except LinkError as exc:
-            print(f"error: {exc}", file=sys.stderr)
-            return 2
-        show_notice("DeltaForce OBS Locker", OK_MESSAGE, "showinfo")
-        print(OK_MESSAGE)
-    else:
-        show_notice("提示", WARN_MESSAGE, "showwarning")
-        print(WARN_MESSAGE)
+    _print_home(config)
     return 0
 
 

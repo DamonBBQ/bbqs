@@ -55,12 +55,12 @@ def test_detect_before_load_raises(tmp_path):
 
 
 @pytest.mark.skipif(
-    not os.environ.get("OBS_LOCKER_MODEL"),
-    reason="set OBS_LOCKER_MODEL (and optionally OBS_LOCKER_IMAGE) for a real-model smoke test",
+    not os.environ.get("BBQS_VISION_MODEL"),
+    reason="set BBQS_VISION_MODEL (and optionally BBQS_VISION_IMAGE) for a real-model smoke test",
 )
 def test_real_model_smoke():
-    model = Path(os.environ["OBS_LOCKER_MODEL"])
-    image_path = os.environ.get("OBS_LOCKER_IMAGE")
+    model = Path(os.environ["BBQS_VISION_MODEL"])
+    image_path = os.environ.get("BBQS_VISION_IMAGE")
     detector = OnnxDetector(
         DetectorConfig(
             backend="onnx",

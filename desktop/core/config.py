@@ -1,8 +1,6 @@
 """Typed configuration loading with validation.
 
-The reference project shipped a YAML file whose keys did not match the code
-(``target_game`` was missing while ``Downloader`` required it).  This module
-keeps configuration in frozen dataclasses so mistakes surface at startup with a
+Configuration lives in frozen dataclasses so mistakes surface at startup with a
 clear message instead of a random ``KeyError`` deep inside a worker thread.
 """
 
@@ -32,7 +30,7 @@ class ConfigError(ValueError):
 class CaptureConfig:
     source: str = "obs"
     device_index: int = 1
-    window_title: str = "DeltaForce"
+    window_title: str = "OBS"
     file: str = ""
     fps: int = 30
     region: tuple[int, int, int, int] = (0, 0, 0, 0)
@@ -53,23 +51,21 @@ class DetectorConfig:
 
 @dataclass(frozen=True)
 class PreviewConfig:
-    window_name: str = "DeltaForce OBS Locker Preview"
-    draw_center: bool = True
+    window_name: str = "BBQS Vision Preview"
     show_fps: bool = True
     record: str = ""
 
 
 @dataclass(frozen=True)
 class AppConfig:
-    name: str = "DeltaForce OBS Locker (PC)"
-    version: str = "6.0.0"
+    name: str = "BBQS Vision"
+    version: str = "1.0.0"
     log_level: str = "INFO"
     log_file: str = "logs/desktop.log"
     capture: CaptureConfig = field(default_factory=CaptureConfig)
     detector: DetectorConfig = field(default_factory=DetectorConfig)
     preview: PreviewConfig = field(default_factory=PreviewConfig)
-    official_url: str = "https://aqtw.qq.com/"
-    project_url: str = "https://github.com/ace-trump-tech/DeltaForce-OBS-Locker"
+    project_url: str = "https://github.com/DamonBBQ/bbqs"
     source_path: Path | None = field(default=None, compare=False)
 
 
@@ -160,7 +156,7 @@ def _parse_capture(raw: Mapping[str, Any], base_dir: Path) -> CaptureConfig:
         source=source,
         device_index=_require_int(raw.get("device_index", 1), "capture.device_index", 0, 64),
         window_title=_require_str(
-            raw.get("window_title", "DeltaForce"), "capture.window_title"
+            raw.get("window_title", "OBS"), "capture.window_title"
         ),
         file=_resolve_path(file_value, base_dir) if file_value else "",
         fps=_require_int(raw.get("fps", 30), "capture.fps", 1, 240),
@@ -223,18 +219,13 @@ def _parse_detector(raw: Mapping[str, Any], base_dir: Path) -> DetectorConfig:
 
 
 def _parse_preview(raw: Mapping[str, Any], base_dir: Path) -> PreviewConfig:
-    _check_unknown(
-        raw,
-        {"window_name", "draw_center", "show_fps", "record"},
-        "preview",
-    )
+    _check_unknown(raw, {"window_name", "show_fps", "record"}, "preview")
     record = _require_str(raw.get("record", ""), "preview.record", allow_empty=True)
     return PreviewConfig(
         window_name=_require_str(
-            raw.get("window_name", "DeltaForce OBS Locker Preview"),
+            raw.get("window_name", "BBQS Vision Preview"),
             "preview.window_name",
         ),
-        draw_center=_require_bool(raw.get("draw_center", True), "preview.draw_center"),
         show_fps=_require_bool(raw.get("show_fps", True), "preview.show_fps"),
         record=_resolve_path(record, base_dir) if record else "",
     )
@@ -248,7 +239,6 @@ def validate_config(config: AppConfig) -> None:
     if level not in LOG_LEVELS:
         raise ConfigError(f"app.log_level must be one of {LOG_LEVELS}, got {config.log_level!r}")
     _require_str(config.log_file, "app.log_file")
-    _require_https_url(config.official_url, "links.official_game")
     _require_https_url(config.project_url, "links.project")
 
     if config.capture.source not in CAPTURE_SOURCES:
@@ -290,28 +280,21 @@ def load_config(path: str | Path | None = None) -> AppConfig:
     app_raw = _as_mapping(raw.get("app"), "app")
     _check_unknown(app_raw, {"name", "version", "log_level", "log_file"}, "app")
     links_raw = _as_mapping(raw.get("links"), "links")
-    _check_unknown(links_raw, {"official_game", "project"}, "links")
+    _check_unknown(links_raw, {"project"}, "links")
 
     log_file = _require_str(
         app_raw.get("log_file", "logs/desktop.log"), "app.log_file"
     )
     config = AppConfig(
-        name=_require_str(app_raw.get("name", "DeltaForce OBS Locker (PC)"), "app.name"),
-        version=_require_str(app_raw.get("version", "6.0.0"), "app.version"),
+        name=_require_str(app_raw.get("name", "BBQS Vision"), "app.name"),
+        version=_require_str(app_raw.get("version", "1.0.0"), "app.version"),
         log_level=_require_str(app_raw.get("log_level", "INFO"), "app.log_level").upper(),
         log_file=_resolve_path(log_file, base_dir),
         capture=_parse_capture(_as_mapping(raw.get("capture"), "capture"), base_dir),
         detector=_parse_detector(_as_mapping(raw.get("detector"), "detector"), base_dir),
         preview=_parse_preview(_as_mapping(raw.get("preview"), "preview"), base_dir),
-        official_url=_require_https_url(
-            links_raw.get("official_game", "https://aqtw.qq.com/"),
-            "links.official_game",
-        ),
         project_url=_require_https_url(
-            links_raw.get(
-                "project",
-                "https://github.com/ace-trump-tech/DeltaForce-OBS-Locker",
-            ),
+            links_raw.get("project", "https://github.com/DamonBBQ/bbqs"),
             "links.project",
         ),
         source_path=config_path,

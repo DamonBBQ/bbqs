@@ -89,7 +89,6 @@ def run_preview(
             annotated = draw_detections(
                 frame,
                 detections,
-                draw_center=config.preview.draw_center,
                 fps=fps if config.preview.show_fps else None,
             )
             if preview is not None and not preview.show(annotated):

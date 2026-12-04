@@ -35,7 +35,6 @@ def test_run_preview_with_dummy_model(tmp_path):
         ),
         preview=PreviewConfig(
             window_name="test-preview",
-            draw_center=True,
             show_fps=False,
             record="",
         ),

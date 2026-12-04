@@ -44,7 +44,6 @@ def color_for(class_id: int) -> tuple[int, int, int]:
 def draw_detections(
     frame: np.ndarray,
     detections: list[Detection],
-    draw_center: bool = True,
     fps: float | None = None,
 ) -> np.ndarray:
     canvas = frame.copy()
@@ -77,12 +76,6 @@ def draw_detections(
             1,
             cv2.LINE_AA,
         )
-        if draw_center:
-            cx, cy = (int(round(value)) for value in detection.center)
-            if 0 <= cx < width and 0 <= cy < height:
-                cv2.circle(canvas, (cx, cy), 4, color, 1, cv2.LINE_AA)
-                cv2.line(canvas, (cx - 8, cy), (cx + 8, cy), color, 1, cv2.LINE_AA)
-                cv2.line(canvas, (cx, cy - 8), (cx, cy + 8), color, 1, cv2.LINE_AA)
     if fps is not None:
         cv2.putText(
             canvas,
@@ -98,7 +91,7 @@ def draw_detections(
 
 
 class PreviewWindow:
-    def __init__(self, name: str = "DeltaForce OBS Locker Preview") -> None:
+    def __init__(self, name: str = "BBQS Vision Preview") -> None:
         self.name = name
         try:
             cv2.namedWindow(self.name, cv2.WINDOW_NORMAL)

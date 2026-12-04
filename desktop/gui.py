@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Tkinter control panel for the PC visual demo.
+"""Tkinter control panel for BBQS Vision.
 
-The reference project used a fake "cheat plugin" window whose Apply button
-showed an anti-cheat warning.  This version keeps the explanatory flow but
-turns the main action into a real preview, with no admin prompt and no
-"injection" wording.
+Choose a capture source and model, start the preview, and optionally record the
+annotated frames to an MP4 file.  The preview window can itself be captured by
+OBS as a window source.
 """
 
 from __future__ import annotations
@@ -17,14 +16,14 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from core.config import CAPTURE_SOURCES, ConfigError, load_config, override_config
-from core.links import LinkError, open_official_page
+from core.links import LinkError, open_url
 from core.logger import setup_logging
 from data import messages
 
 logger = logging.getLogger(__name__)
 
 
-class LockerGUI:
+class BBQSVisionGUI:
     def __init__(self, root: tk.Tk, config) -> None:
         self.root = root
         self.config = config
@@ -33,12 +32,12 @@ class LockerGUI:
         self.events: queue.Queue[tuple[str, str]] = queue.Queue()
         self._build()
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
-        self._append_log(messages.GUI_NOTICE_TEXT)
+        self._append_log(messages.GUI_HINT)
         self.root.after(100, self._drain_events)
 
     # ---------------------------------------------------------------- layout
     def _build(self) -> None:
-        self.root.title(f"{self.config.name} {self.config.version} · 视觉演示（非外挂）")
+        self.root.title(f"{self.config.name} {self.config.version} · 本地视觉预览")
         self.root.geometry("820x560")
         self.root.minsize(720, 480)
 
@@ -52,7 +51,6 @@ class LockerGUI:
         self.file_var = tk.StringVar(value=self.config.capture.file)
         self.model_var = tk.StringVar(value=self.config.detector.model)
         self.conf_var = tk.DoubleVar(value=self.config.detector.conf)
-        self.center_var = tk.BooleanVar(value=self.config.preview.draw_center)
         self.record_var = tk.StringVar(value=self.config.preview.record)
 
         ttk.Label(form, text="画面源").grid(row=0, column=0, sticky="w", padx=(0, 8))
@@ -97,9 +95,6 @@ class LockerGUI:
             row=3, column=3, sticky="w"
         )
 
-        ttk.Checkbutton(form, text="绘制目标中心", variable=self.center_var).grid(
-            row=4, column=1, sticky="w", pady=4
-        )
         ttk.Label(form, text="录制输出").grid(row=5, column=0, sticky="w", pady=4)
         ttk.Entry(form, textvariable=self.record_var, width=52).grid(
             row=5, column=1, columnspan=3, sticky="we", pady=4
@@ -120,10 +115,10 @@ class LockerGUI:
             buttons, text="停止", command=self._stop, state="disabled"
         )
         self.stop_button.pack(side="left", padx=(8, 0))
-        ttk.Button(buttons, text="反作弊声明", command=self._show_notice).pack(
+        ttk.Button(buttons, text="使用说明", command=self._show_about).pack(
             side="left", padx=(8, 0)
         )
-        ttk.Button(buttons, text="打开官网", command=self._open_site).pack(
+        ttk.Button(buttons, text="项目主页", command=self._open_project).pack(
             side="left", padx=(8, 0)
         )
         ttk.Button(buttons, text="环境自检", command=self._doctor).pack(
@@ -193,7 +188,6 @@ class LockerGUI:
             "conf": float(self.conf_var.get()),
         }
         preview = {
-            "draw_center": bool(self.center_var.get()),
             "record": self._resolve(self.record_var.get()) if self.record_var.get().strip() else "",
         }
         return override_config(
@@ -280,17 +274,12 @@ class LockerGUI:
             self.stop_event.set()
             self.status_var.set("停止中…")
 
-    def _show_notice(self) -> None:
-        messagebox.showinfo(messages.GUI_NOTICE_TITLE, messages.GUI_NOTICE_TEXT)
-        if messagebox.askyesno(
-            messages.NOTICE_TITLE,
-            "是否打开《暗区突围》官方网站？\n（不会安装任何东西）",
-        ):
-            self._open_site()
+    def _show_about(self) -> None:
+        messagebox.showinfo(messages.ABOUT_TITLE, messages.ABOUT_TEXT)
 
-    def _open_site(self) -> None:
+    def _open_project(self) -> None:
         try:
-            open_official_page(self.config.official_url)
+            open_url(self.config.project_url)
         except LinkError as exc:
             messagebox.showerror("链接错误", str(exc))
 
@@ -329,7 +318,7 @@ def main() -> int:
     except Exception as exc:
         print(f"cannot start the GUI (tkinter/display): {exc}")
         return 1
-    LockerGUI(root, config)
+    BBQSVisionGUI(root, config)
     root.mainloop()
     return 0
 

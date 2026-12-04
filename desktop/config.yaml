@@ -1,6 +1,6 @@
 app:
-  name: "DeltaForce OBS Locker (PC)"
-  version: "6.0.0"
+  name: "BBQS Vision"
+  version: "1.0.0"
   log_level: "INFO"
   log_file: "logs/desktop.log"
 
@@ -9,7 +9,8 @@ capture:
   source: "obs"
   # OBS 虚拟摄像头在 DirectShow 中的序号；不确定时运行 python main.py --info --probe-capture
   device_index: 1
-  window_title: "DeltaForce"
+  # 仅 source: window 时生效，填目标窗口标题的关键词
+  window_title: "OBS"
   file: ""
   fps: 30
   # [x, y, w, h]，w/h 为 0 表示不裁剪
@@ -31,12 +32,10 @@ detector:
   intra_op_threads: 0
 
 preview:
-  window_name: "DeltaForce OBS Locker Preview"
-  draw_center: true
+  window_name: "BBQS Vision Preview"
   show_fps: true
   # 留空表示不录制；可填 output.mp4
   record: ""
 
 links:
-  official_game: "https://aqtw.qq.com/"
-  project: "https://github.com/ace-trump-tech/DeltaForce-OBS-Locker"
+  project: "https://github.com/DamonBBQ/bbqs"

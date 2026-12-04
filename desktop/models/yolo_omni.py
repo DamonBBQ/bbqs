@@ -1,8 +1,7 @@
 """Integration with the ``z637826/yolo-omni`` detector.
 
-The reference repository declared yolo-omni as a git submodule in
-``.gitmodules`` but never initialised or imported it.  Here the submodule is
-pinned and the detector can either:
+The submodule is pinned under ``third_party/yolo-omni`` and the detector can
+either:
 
 * consume an ONNX file exported from yolo-omni through the regular
   :class:`models.detector.OnnxDetector` (recommended, no PyTorch needed), or
@@ -33,7 +32,7 @@ SUBMODULE_RELATIVE_PATH = Path("third_party") / "yolo-omni"
 
 
 def repo_root() -> Path:
-    override = os.environ.get("OBS_LOCKER_REPO_ROOT")
+    override = os.environ.get("BBQS_VISION_REPO_ROOT")
     if override:
         return Path(override).expanduser().resolve()
     return Path(__file__).resolve().parents[2]

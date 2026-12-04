@@ -1,8 +1,7 @@
-"""Official-page opener.
+"""Safe URL opener.
 
-The reference ``Downloader`` opened ``config['target_game']['download_page']``
-which did not exist in its YAML.  This version validates an https URL from the
-typed config and never downloads or executes anything.
+Validates an https URL from the typed config before handing it to the system
+browser; it never downloads or executes anything.
 """
 
 from __future__ import annotations
@@ -18,9 +17,9 @@ class LinkError(ValueError):
     pass
 
 
-def open_official_page(url: str) -> bool:
+def open_url(url: str) -> bool:
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.netloc:
         raise LinkError(f"refusing to open a non-https URL: {url!r}")
-    logger.info("opening official page: %s", url)
+    logger.info("opening URL: %s", url)
     return webbrowser.open(url)

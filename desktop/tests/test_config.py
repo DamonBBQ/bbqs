@@ -26,7 +26,8 @@ def test_empty_config_uses_defaults(tmp_path):
     assert config.detector.backend == "onnx"
     assert config.detector.conf == pytest.approx(0.35)
     assert config.detector.model == str(tmp_path / "models" / "weights" / "model.onnx")
-    assert config.official_url == "https://aqtw.qq.com/"
+    assert config.name == "BBQS Vision"
+    assert config.project_url == "https://github.com/DamonBBQ/bbqs"
 
 
 def test_relative_paths_resolve_against_config_dir(tmp_path):
@@ -79,7 +80,7 @@ capture:
         ("detector:\n  iou: 0\n", "detector.iou"),
         ("capture:\n  fps: 0\n", "capture.fps"),
         ("capture:\n  region: [-1, 0, 10, 10]\n", "capture.region"),
-        ("links:\n  official_game: http://example.com/\n", "https"),
+        ("links:\n  project: http://example.com/\n", "https"),
         ("detector:\n  backend: magic\n", "detector.backend"),
     ],
 )
@@ -111,4 +112,4 @@ def test_shipped_config_is_valid():
     config = load_config()
     assert config.capture.source == "obs"
     assert config.detector.imgsz == 640
-    assert config.official_url.startswith("https://")
+    assert config.project_url.startswith("https://")

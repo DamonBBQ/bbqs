@@ -36,7 +36,7 @@ def make_dummy_onnx(path: Path, size: int = 64, classes: int = 80) -> Path:
     )
     model = helper.make_model(
         graph,
-        producer_name="obs-locker-tests",
+        producer_name="bbqs-vision-tests",
         opset_imports=[helper.make_opsetid("", 12)],
         ir_version=10,
     )

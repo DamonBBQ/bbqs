@@ -1,8 +1,7 @@
 """Logging setup with rotation.
 
-The reference project wrote plain logs and had two duplicated logger helpers.
-One configuration entry point is enough; file logs rotate so long demo runs do
-not grow without bound.
+One configuration entry point is enough; file logs rotate so long preview runs
+do not grow without bound.
 """
 
 from __future__ import annotations
@@ -20,7 +19,7 @@ def setup_logging(
     console: bool = True,
 ) -> logging.Logger:
     root = logging.getLogger()
-    if getattr(root, "_obs_locker_configured", False):
+    if getattr(root, "_bbqs_vision_configured", False):
         return root
     root.setLevel(getattr(logging, str(level).upper(), logging.INFO))
     formatter = logging.Formatter(
@@ -42,5 +41,5 @@ def setup_logging(
             root.addHandler(file_handler)
         except OSError as exc:
             root.warning("cannot open log file %s: %s", path, exc)
-    root._obs_locker_configured = True  # type: ignore[attr-defined]
+    root._bbqs_vision_configured = True  # type: ignore[attr-defined]
     return root
