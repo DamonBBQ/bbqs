@@ -10,6 +10,18 @@
 > 也不包含原仓库中的 `Lockhead.exe` 或任何安装器。详见
 > [desktop/README.md](desktop/README.md) 的“与参考项目的差异”。
 
+## 如何获取本项目（电脑端）
+
+请按照以下三步操作：
+
+1. ⭐ **Star** —— 点击本仓库右上角的 Star 按钮，收藏项目并关注后续更新。
+2. ⑂ **Fork** —— 点击 Fork 按钮，将本仓库复制到你自己的 GitHub 账号下，方便自行修改。
+3. ⬇️ **Download** —— 在你自己 Fork 后的仓库页面，点击 **Code → Download ZIP** 下载压缩包。
+
+> 也可以直接 `git clone --recurse-submodules https://github.com/DamonBBQ/bbqs.git`。
+> 注意：Download ZIP 不包含 `third_party/yolo-omni` 子模块，使用 `.pt` 后端时需另行克隆；
+> 仅使用 ONNX 模型则不受影响。
+
 ## 目录
 
 ```
