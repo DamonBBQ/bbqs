@@ -1,0 +1,9 @@
+# Core runtime (CPU inference)
+numpy>=1.24
+opencv-python>=4.8
+PyYAML>=6.0
+onnxruntime>=1.16
+mss>=9.0
+
+# Window-title capture (Windows only)
+PyGetWindow>=0.0.9; platform_system == "Windows"

@@ -1,0 +1,42 @@
+app:
+  name: "DeltaForce OBS Locker (PC)"
+  version: "6.0.0"
+  log_level: "INFO"
+  log_file: "logs/desktop.log"
+
+capture:
+  # obs = OBS 虚拟摄像头, window = 按标题抓窗口(仅 Windows), screen = 整屏/区域, file = 视频或图片
+  source: "obs"
+  # OBS 虚拟摄像头在 DirectShow 中的序号；不确定时运行 python main.py --info --probe-capture
+  device_index: 1
+  window_title: "DeltaForce"
+  file: ""
+  fps: 30
+  # [x, y, w, h]，w/h 为 0 表示不裁剪
+  region: [0, 0, 0, 0]
+
+detector:
+  # onnx = ONNX Runtime（推荐，无需 PyTorch）; ultralytics = 直接加载 .pt（需要 torch）
+  backend: "onnx"
+  model: "models/weights/model.onnx"
+  # auto | yolov8 | yolov5 | decoded
+  layout: "auto"
+  conf: 0.35
+  iou: 0.45
+  imgsz: 640
+  # 留空时优先读取 ONNX 元数据，其次使用 COCO 80 类
+  class_names: []
+  providers: ["CPUExecutionProvider"]
+  # 0 = 使用 ONNX Runtime 默认线程数
+  intra_op_threads: 0
+
+preview:
+  window_name: "DeltaForce OBS Locker Preview"
+  draw_center: true
+  show_fps: true
+  # 留空表示不录制；可填 output.mp4
+  record: ""
+
+links:
+  official_game: "https://aqtw.qq.com/"
+  project: "https://github.com/ace-trump-tech/DeltaForce-OBS-Locker"

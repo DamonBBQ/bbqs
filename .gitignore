@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Runtime artifacts
+desktop/logs/*
+!desktop/logs/.gitkeep
+desktop/models/weights/*
+!desktop/models/weights/.gitkeep
+desktop/out/
+desktop/downloads/
+*.onnx
+*.pt
+*.mp4
+
+# OS
+.DS_Store
+Thumbs.db
